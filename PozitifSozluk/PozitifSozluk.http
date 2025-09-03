@@ -1,0 +1,6 @@
+@PozitifSozluk_HostAddress = http://localhost:5152
+
+GET {{PozitifSozluk_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
