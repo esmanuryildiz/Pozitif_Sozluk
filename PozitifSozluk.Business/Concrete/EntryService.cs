@@ -63,6 +63,23 @@ namespace PozitifSozluk.Business.Concrete
             return await _entryRepository.FilterAsync(e=>e.TitleId == titleId && e.Content!=null);
         }
 
-        
+        public async Task<IEnumerable<string>> GetTitlesAsync()
+        {
+            var entries = await _entryRepository.GetAllAsync();
+            var uniqueTitles = entries.Select(e => e.Title).Distinct();
+            return uniqueTitles;
+        }
+
+        // PozitifSozluk.Business/Concrete/EntryService.cs
+
+        public async Task<IEnumerable<Entry>> GetEntriesByTitleAsync(string title)
+        {
+            // Veritabanından gelen tüm verileri çek ve filtreleme işlemini burada yap
+            var entries = await _entryRepository.GetAllAsync();
+
+            // Filtreleme yaparken başlık karşılaştırmasını büyük/küçük harf farkı olmaksızın yap
+            return entries.Where(e =>
+                e.Title.Equals(title, StringComparison.OrdinalIgnoreCase));
+        }
     }
 }

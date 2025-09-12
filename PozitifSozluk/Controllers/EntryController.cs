@@ -24,19 +24,20 @@ namespace PozitifSozluk.Controllers
         [HttpPost("{titleId}/create")]
         public async Task<IActionResult> Create(string titleId, [FromBody] Entry entry)
         {
-            // Yetkili kullanıcının ID'sini alıyoruz
             var authorId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (authorId == null)
             {
                 return Unauthorized("Token'dan yazar bilgisi alınamadı.");
             }
 
-            // Service metodunu güncellediğimiz şekilde çağırıyoruz
             await _entryService.CreateEntryAsync(titleId, entry, authorId);
 
             return Ok("Entry başarıyla oluşturuldu.");
         }
+
+        // Bu metot, tek bir yazıyı ID'sine göre getirir.
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> Get(string id)
         {
             var entry = await _entryService.GetEntryByIdAsync(id);
@@ -47,11 +48,25 @@ namespace PozitifSozluk.Controllers
             return Ok(entry);
         }
 
+        // Bu metot, tüm benzersiz başlıkları getirir.
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAllTitles()
         {
-            var entries = await _entryService.GetAllEntriesAsync();
+            var titles = await _entryService.GetTitlesAsync();
+            return Ok(titles);
+        }
+
+        // Bu metot, başlık metnine göre tüm yazıları getirir.
+        [HttpGet("by-title/{title}")] // Rotayı düzenle
+        [AllowAnonymous]
+        public async Task<IActionResult> GetByTitle(string title) // Parametre adını düzenle
+        {
+            var entries = await _entryService.GetEntriesByTitleAsync(title);
+            if (entries == null || !entries.Any())
+            {
+                return NotFound();
+            }
             return Ok(entries);
         }
 
@@ -68,13 +83,6 @@ namespace PozitifSozluk.Controllers
         {
             await _entryService.DeleteEntryAsync(id);
             return Ok("Entry başarıyla silindi.");
-        }
-
-        [HttpGet("by-title/{titleId}")]
-        public async Task<IActionResult> GetByTitleId(string titleId)
-        {
-            var entries = await _entryService.GetEntriesByTitleIdAsync(titleId);
-            return Ok(entries);
         }
     }
 }

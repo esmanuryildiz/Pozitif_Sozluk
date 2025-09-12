@@ -13,5 +13,7 @@ namespace PozitifSozluk.Business.Abstract
         Task UpdateEntryAsync(string id, Entry entry);
         Task DeleteEntryAsync(string id);
         Task<List<Entry>> GetEntriesByTitleIdAsync(string titleId);
+        Task<IEnumerable<string>> GetTitlesAsync();
+        Task<IEnumerable<Entry>> GetEntriesByTitleAsync(string title);
     }
 }
